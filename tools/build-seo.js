@@ -542,14 +542,24 @@ function headHTML(page) {
       : ''
     lines.push(
       `<script>window.FW_EXPERIENCE={intro:${Boolean(experience.intro)},haptics:${Boolean(experience.haptics)},tapSwitches:${Boolean(experience.tapSwitches)}};${decide}</script>`,
-      `<script src="js/experience.js" defer></script>`,
+      `<script src="js/experience.js?v=${assetVersion('js/experience.js')}" defer></script>`,
     )
   }
   // Sound, motion and rewards around the builder and the hero (js/play.js).
-  if (experience.play) lines.push(`<script src="js/play.js" defer></script>`)
+  if (experience.play) lines.push(`<script src="js/play.js?v=${assetVersion('js/play.js')}" defer></script>`)
   // Where the checkout form posts the order. Empty until a payment service is connected (see README.md).
   if (page.builder) lines.push(`<meta name="checkout-endpoint" content="${esc(String(config.checkoutEndpoint || '').trim())}">`)
   return lines.join('\n')
+}
+
+// A short content hash, so a changed script gets a new address and no browser keeps an old copy.
+const assetVersionCache = new Map()
+function assetVersion(file) {
+  if (!assetVersionCache.has(file)) {
+    const content = fs.readFileSync(path.join(ROOT, file))
+    assetVersionCache.set(file, require('node:crypto').createHash('sha256').update(content).digest('hex').slice(0, 8))
+  }
+  return assetVersionCache.get(file)
 }
 
 function headerHTML(page) {

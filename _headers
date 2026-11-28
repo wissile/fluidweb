@@ -7,3 +7,10 @@
 
 /img/*
   Cache-Control: public, max-age=604800
+
+# Scripts and styles change with every deploy: browsers must check for a newer copy each time.
+/js/*
+  Cache-Control: no-cache
+
+/css/*
+  Cache-Control: no-cache
