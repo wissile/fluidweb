@@ -541,7 +541,7 @@ function headHTML(page) {
       ? `(function(){try{var m=window.matchMedia;if(m('(hover: none) and (pointer: coarse)').matches&&!m('(prefers-reduced-motion: reduce)').matches&&!/bot|crawl|spider|slurp|lighthouse|headless|pagespeed|facebookexternalhit|whatsapp|slack|telegram/i.test(navigator.userAgent)){var n=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},r=document.referrer,inside=false;try{inside=!!r&&new URL(r).host===location.host}catch(e){}if(n.type!=='back_forward'&&(n.type==='reload'||!inside))document.documentElement.classList.add('intro')}}catch(e){}})();`
       : ''
     lines.push(
-      `<script>window.FW_EXPERIENCE={intro:${Boolean(experience.intro)},haptics:${Boolean(experience.haptics)}};${decide}</script>`,
+      `<script>window.FW_EXPERIENCE={intro:${Boolean(experience.intro)},haptics:${Boolean(experience.haptics)},tapSwitches:${Boolean(experience.tapSwitches)}};${decide}</script>`,
       `<script src="js/experience.js" defer></script>`,
     )
   }

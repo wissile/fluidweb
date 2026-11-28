@@ -143,8 +143,13 @@
   // real switch on top of it. The finger flips the switch, which plays the iPhone's own haptic, and
   // the tap is then passed on to the element underneath as a normal click. Keyboard and VoiceOver
   // users act on the elements directly, so the switches are hidden from them.
+  // Off on the site for now ("tapSwitches" in site.config.json): on iPhone a swipe that starts on a
+  // switch drags the switch instead of scrolling the page. lab.html tests a scroll-friendly variant.
   const switchHaptics =
-    options.haptics && typeof navigator.vibrate !== 'function' && ('switch' in HTMLInputElement.prototype || window.FW_FORCE_SWITCH === true)
+    options.haptics &&
+    options.tapSwitches &&
+    typeof navigator.vibrate !== 'function' &&
+    ('switch' in HTMLInputElement.prototype || window.FW_FORCE_SWITCH === true)
 
   function arm(element) {
     if (element.fwSwitch || element.closest('.warp')) return

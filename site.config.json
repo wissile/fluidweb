@@ -8,6 +8,7 @@
   "experience": {
     "intro": true,
     "haptics": true,
-    "play": true
+    "play": true,
+    "tapSwitches": false
   }
 }

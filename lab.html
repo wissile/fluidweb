@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css">
 <!-- An unlisted page for checking the chime and haptics on a real phone. Not in the sitemap or the menus. -->
-<script>window.FW_EXPERIENCE={intro:false,haptics:true}</script>
+<script>window.FW_EXPERIENCE={intro:false,haptics:true,tapSwitches:true}</script>
 <script src="js/experience.js" defer></script>
 <style>
   .lab { display: flex; max-width: 34rem; flex-direction: column; gap: 1.25rem; padding-block: 3rem 5rem; }
@@ -57,6 +57,13 @@
   </section>
 
   <section class="lab-card">
+    <h2>6. Scroll test</h2>
+    <p>Put your finger on the box below and swipe up and down. Does the page scroll? Then tap the box once. Do you feel a tick?</p>
+    <button type="button" class="btn btn-outline" id="scroll-box" style="height: 16rem; width: 100%; white-space: normal; font-size: 1rem;">Swipe on me, then tap me</button>
+    <p class="lab-result" id="scroll-result"></p>
+  </section>
+
+  <section class="lab-card">
     <h2>5. The site's haptic</h2>
     <p>Tap this button. It uses the same method as every link and button on the site: an invisible switch under your finger. You should feel the same tick as test 4.</p>
     <button type="button" class="btn btn-outline btn-lg" id="haptic">Tap for a haptic</button>
@@ -93,6 +100,7 @@
     }
     $('play').addEventListener('click', () => play('play-result', false))
     $('play-loud').addEventListener('click', () => play('play-loud-result', true))
+    $('scroll-box').addEventListener('click', () => ($('scroll-result').textContent = 'Tapped. Did you feel a tick, and did the swipe scroll?'))
     $('haptic').addEventListener('click', () => {
       if (!window.FWExperience) return ($('haptic-result').textContent = 'The test script did not load.')
       window.FWExperience.haptic(20)
