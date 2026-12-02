@@ -111,6 +111,25 @@ The structured data only says what the site says. The owner's name, role and cit
 - The home page can be reached as `/` and as `/index.html`. The canonical link tells search engines that `/` is the one to index.
 - After going live, add the site to Google Search Console and Bing Webmaster Tools and submit `sitemap.xml` there.
 
+## Languages (English, Spanish, Portuguese, French)
+
+The site is written in English and published in four languages: English at `/`, Spanish at `/es/`, Brazilian Portuguese at `/pt/` and French at `/fr/`. The languages and the pages that are translated are listed in `site.config.json` (`languages`, `translatedPages`). The legal pages (privacy, terms, refunds) stay in English until a translation has been reviewed by a professional.
+
+How it works:
+
+- `npm run build` ends with `tools/build-i18n.js`, which reads each English page in `dist/`, swaps every sentence for its translation and writes `dist/es/…`, `dist/pt/…` and `dist/fr/…`, with `hreflang` links, a translated canonical address and a sitemap entry for each language.
+- Text that scripts write while you use the site (the builder, the quote, the forms, the portfolio) is translated in the browser by `js/i18n.js`, from `/i18n/<lang>.js`.
+- The flag menu at the top right of every page switches language and remembers the choice in the `fw_lang` cookie.
+- `src/worker.js` sends a visitor who opens an English page to their language: the language they picked in the menu first, then their browser's first language, then the language of the country they are in. Search engine crawlers are never redirected.
+
+Translations live in `tools/i18n/`: `strings.json` lists every English sentence by id, and `es.json`, `pt.json` and `fr.json` hold the translations. Numbers are written `{0}`, `{1}` and inline tags `<0>…</0>`, so a price change does not need a new translation.
+
+When English text changes:
+
+1. `npm run build`, then `node tools/i18n-extract.js` to update `strings.json`.
+2. `node tools/i18n-extract.js --todo es` lists the sentences Spanish is missing (same for `pt` and `fr`). Add them to the language files.
+3. Build again. The build prints how many sentences are missing per language. A missing sentence is shown in English, so nothing breaks while a translation is pending.
+
 ## Taking payments
 
 A static site cannot hold a Stripe secret key, so payments need a small server. Until one is connected, the checkout form validates the order, says online payment is not open yet and offers to send the build as a request through the contact Worker.

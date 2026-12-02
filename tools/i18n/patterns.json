@@ -1,0 +1,15 @@
+[
+ ["^Decrease (.+)$", {"es": "Reducir: $1", "pt": "Diminuir: $1", "fr": "Diminuer : $1"}],
+ ["^Increase (.+)$", {"es": "Aumentar: $1", "pt": "Aumentar: $1", "fr": "Augmenter : $1"}],
+ ["^(.+)<0>Popular</0>$", {"es": "$1<0>Popular</0>", "pt": "$1<0>Popular</0>", "fr": "$1<0>Populaire</0>"}],
+ ["^Website · step \\{0\\} of \\{1\\} · (.+)$", {"es": "Sitio web · paso {0} de {1} · $1", "pt": "Site · etapa {0} de {1} · $1", "fr": "Site web · étape {0} sur {1} · $1"}],
+ ["^Mobile app · step \\{0\\} of \\{1\\} · (.+)$", {"es": "App móvil · paso {0} de {1} · $1", "pt": "App · etapa {0} de {1} · $1", "fr": "Application mobile · étape {0} sur {1} · $1"}],
+ ["^(.+)<0>(\\{\\d+\\}) pages × (\\{\\d+\\})</0>$", {"es": "$1<0>$2 páginas × $3</0>", "pt": "$1<0>$2 páginas × $3</0>", "fr": "$1<0>$2 pages × $3</0>"}],
+ ["^(.+)<0>(\\{\\d+\\}) screens × (\\{\\d+\\})</0>$", {"es": "$1<0>$2 pantallas × $3</0>", "pt": "$1<0>$2 telas × $3</0>", "fr": "$1<0>$2 écrans × $3</0>"}],
+ ["^(.+)\\. Click to put it back\\.$", {"es": "$1. Haz clic para volver a colocarlo.", "pt": "$1. Clique para colocar de volta.", "fr": "$1. Cliquez pour le remettre en place."}],
+ ["^(.+) is required\\.$", {"es": "$1: campo obligatorio.", "pt": "$1: campo obrigatório.", "fr": "$1 : champ obligatoire."}],
+ ["^(.+) must be (\\{\\d+\\}) characters or fewer\\.$", {"es": "$1: máximo $2 caracteres.", "pt": "$1: no máximo $2 caracteres.", "fr": "$1 : $2 caractères maximum."}],
+ ["^(.+) must be a single line\\.$", {"es": "$1: debe ocupar una sola línea.", "pt": "$1: deve ter uma única linha.", "fr": "$1 : une seule ligne."}],
+ ["^(.+) must be text\\.$", {"es": "$1: debe ser texto.", "pt": "$1: deve ser texto.", "fr": "$1 : doit être du texte."}],
+ ["^(.+) contains characters that cannot be sent\\.$", {"es": "$1 contiene caracteres que no se pueden enviar.", "pt": "$1 contém caracteres que não podem ser enviados.", "fr": "$1 contient des caractères qui ne peuvent pas être envoyés."}]
+]

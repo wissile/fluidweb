@@ -15,6 +15,7 @@
 // CommonJS and a build attached to a message is re-priced here from the catalog.
 import Pricing from '../js/pricing.js'
 import Share from '../js/share.js'
+import config from '../site.config.json'
 
 const CONTACT_PATH = '/api/contact'
 const RESEND_URL = 'https://api.resend.com/emails'
@@ -245,6 +246,64 @@ async function handleContact(request, env, url) {
   return json(200, { ok: true })
 }
 
+// ---- Language ----
+// The pages in site.config.json "translatedPages" exist in English at /<page> and translated at
+// /es/<page>, /pt/<page>, /fr/<page>. A visitor who opens the English address is sent to their
+// language: the language they picked in the menu (fw_lang cookie) first, then their browser's
+// first language, then the language of the country they are in (when the browser's first language
+// is English or one the site does not have). Search engine crawlers are never redirected; they
+// find the other languages through the hreflang links.
+const LANGUAGES = (config.languages || []).map((lang) => lang.code)
+const BASE_LANGUAGE = LANGUAGES[0] || 'en'
+const TRANSLATED = new Set((config.translatedPages || []).filter((page) => page !== '404'))
+const COUNTRY_LANGUAGE = {}
+const countries = {
+  es: 'ES MX AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY PR GQ',
+  pt: 'BR PT AO MZ CV GW ST TL',
+  fr: 'FR MC LU TG BJ CI SN ML BF NE GN CM GA CG CD MG HT TD CF DJ KM BI RE GP MQ GF YT PF NC PM BL MF WF MA DZ TN',
+}
+for (const [lang, list] of Object.entries(countries)) if (LANGUAGES.includes(lang)) for (const code of list.split(' ')) COUNTRY_LANGUAGE[code] = lang
+const BOT = /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse|headless|curl|wget|python|java\/|go-http|monitor/i
+
+function readCookie(request, name) {
+  const header = request.headers.get('Cookie') || ''
+  const found = header.split(/;\s*/).find((part) => part.startsWith(`${name}=`))
+  return found ? decodeURIComponent(found.slice(name.length + 1)) : ''
+}
+
+function chooseLanguage(request) {
+  const picked = readCookie(request, 'fw_lang')
+  if (LANGUAGES.includes(picked)) return picked
+  if (BOT.test(request.headers.get('User-Agent') || '')) return BASE_LANGUAGE
+  const accepted = (request.headers.get('Accept-Language') || '')
+    .split(',')
+    .map((part, i) => {
+      const [tag, ...params] = part.trim().split(';')
+      const q = params.map((p) => p.trim()).find((p) => p.startsWith('q='))
+      return { lang: tag.toLowerCase().split('-')[0], q: q ? Number(q.slice(2)) || 0 : 1, i }
+    })
+    .filter((entry) => entry.lang && entry.lang !== '*' && entry.q > 0)
+    .sort((a, b) => b.q - a.q || a.i - b.i)
+  const first = accepted.length ? accepted[0].lang : ''
+  if (first && first !== BASE_LANGUAGE && LANGUAGES.includes(first)) return first
+  const country = request.cf && request.cf.country
+  const local = country && COUNTRY_LANGUAGE[country]
+  if (local) return local
+  return BASE_LANGUAGE
+}
+
+function languageRedirect(request, url) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null
+  const page = url.pathname.replace(/^\//, '').replace(/\/$/, '')
+  if (!TRANSLATED.has(page)) return null
+  const lang = chooseLanguage(request)
+  if (lang === BASE_LANGUAGE) return null
+  return new Response(null, {
+    status: 302,
+    headers: { Location: `/${lang}/${page}${url.search}`, Vary: 'Accept-Language, Cookie', 'Cache-Control': 'private, no-store' },
+  })
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
@@ -256,6 +315,15 @@ export default {
         return fail(500, 'Something went wrong. Nothing was sent. Please try again later.')
       }
     }
-    return env.ASSETS.fetch(request)
+    const redirect = languageRedirect(request, url)
+    if (redirect) return redirect
+    const response = await env.ASSETS.fetch(request)
+    // The English pages answer differently by language preference, so caches must not share them.
+    if (TRANSLATED.has(url.pathname.replace(/^\//, '').replace(/\/$/, '')) && response.ok) {
+      const copy = new Response(response.body, response)
+      copy.headers.append('Vary', 'Accept-Language, Cookie')
+      return copy
+    }
+    return response
   },
 }

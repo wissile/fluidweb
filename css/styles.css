@@ -954,3 +954,60 @@ html.warp-landing main, html.warp-landing .site-header { animation: warp-arrive 
 .note-sign { display: flex; flex-direction: column; margin-top: 0.75rem; font-weight: 600; }
 .note-sign span { font-size: 0.875rem; font-weight: 400; color: var(--muted-foreground); }
 @media (prefers-reduced-motion: reduce) { .portrait-tiles { transform: none; } .portrait .tile { transform: none; } }
+
+/* ---- Language menu (header, top right). The flags are drawn in tools/build-i18n.js ---- */
+.lang { position: relative; flex: none; }
+.lang-btn { display: inline-flex; align-items: center; gap: 0.4rem; height: 2rem; padding: 0 0.5rem 0 0.45rem; border: 1px solid var(--border); border-radius: 999px; background: oklch(1 0 0 / 3%); color: var(--foreground); font: inherit; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
+.lang-btn:hover, .lang-btn[aria-expanded="true"] { background: oklch(1 0 0 / 8%); border-color: oklch(1 0 0 / 22%); }
+.lang-btn:focus-visible, .lang-menu a:focus-visible { outline: 2px solid var(--ring, oklch(0.7 0.15 250)); outline-offset: 2px; }
+.flag { position: relative; display: inline-block; flex: none; width: 1.25rem; height: 0.875rem; overflow: hidden; border-radius: 3px; box-shadow: 0 0 0 1px oklch(1 0 0 / 14%); }
+.flag svg { display: block; width: 100%; height: 100%; }
+/* A soft sheen, as if the flag were printed on fabric. */
+.flag::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, oklch(1 0 0 / 0%) 30%, oklch(1 0 0 / 28%) 48%, oklch(1 0 0 / 0%) 62%), linear-gradient(180deg, oklch(1 0 0 / 10%), oklch(0 0 0 / 18%)); mix-blend-mode: soft-light; }
+.lang-chevron, .lang-check { width: 0.875rem; height: 0.875rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.lang-chevron { color: var(--muted-foreground); transition: transform 0.2s ease; }
+.lang-btn[aria-expanded="true"] .lang-chevron { transform: rotate(180deg); }
+.lang-menu { position: absolute; top: calc(100% + 0.5rem); right: 0; z-index: 50; min-width: 12.5rem; padding: 0.375rem; border: 1px solid oklch(1 0 0 / 12%); border-radius: var(--radius-xl); background: oklch(0.17 0 0 / 92%); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 1.25rem 3rem oklch(0 0 0 / 65%), inset 0 1px 0 oklch(1 0 0 / 6%); transform-origin: top right; }
+.lang-menu:not([hidden]) { animation: lang-open 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.lang-menu-title { margin: 0; padding: 0.375rem 0.625rem 0.5rem; font-size: 0.6875rem; font-weight: 500; color: var(--muted-foreground); }
+.lang-menu a { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.625rem; border-radius: var(--radius-md); color: var(--foreground); font-size: 0.875rem; text-decoration: none; transition: background-color 0.12s; }
+.lang-menu a .flag { width: 1.625rem; height: 1.125rem; border-radius: 4px; transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.lang-menu a:hover, .lang-menu a:focus-visible { background: oklch(1 0 0 / 7%); }
+.lang-menu a:hover .flag, .lang-menu a:focus-visible .flag { transform: rotate(-7deg) scale(1.12); }
+.lang-menu a[aria-checked="true"] { background: oklch(1 0 0 / 5%); }
+.lang-name { flex: 1; }
+.lang-check { color: oklch(0.72 0.16 250); opacity: 0; }
+.lang-menu a[aria-checked="true"] .lang-check { opacity: 1; }
+.lang-menu:not([hidden]) a { animation: lang-item 0.24s ease both; }
+.lang-menu a:nth-of-type(2) { animation-delay: 0.03s; }
+.lang-menu a:nth-of-type(3) { animation-delay: 0.06s; }
+.lang-menu a:nth-of-type(4) { animation-delay: 0.09s; }
+@keyframes lang-open { from { opacity: 0; transform: translateY(-4px) scale(0.96); } }
+@keyframes lang-item { from { opacity: 0; transform: translateX(6px); } }
+@media (max-width: 420px) {
+  .lang-code { display: none; }
+  .lang-btn { padding: 0 0.4rem; gap: 0.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lang-menu:not([hidden]), .lang-menu:not([hidden]) a { animation: none; }
+  .lang-menu a .flag, .lang-chevron { transition: none; }
+}
+/* The header's right end is one cluster: start button, sound, language. The nav stays centered between. */
+@media (min-width: 640px) {
+  .site-header-inner { justify-content: flex-start; }
+  .site-header-inner > .site-nav { margin-left: auto; }
+  .site-header-inner > .btn-primary { margin-left: auto; }
+  .site-header-inner > .lang { margin-left: -0.75rem; }
+}
+/* Between 640 and 1024 the header is tight: the language button shows its flag only. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .site-header-inner > .lang { margin-left: -0.5rem; }
+  .lang-btn .lang-code, .lang-btn .lang-chevron { display: none; }
+  .lang-btn { padding: 0 0.45rem; }
+}
+@media (max-width: 400px) {
+  .site-header-inner { gap: 0.4rem; }
+  .site-header-inner > .btn-primary { padding-inline: 0.7rem; }
+  .lang-btn { padding: 0 0.3rem; }
+  .lang-btn .lang-chevron { display: none; }
+}

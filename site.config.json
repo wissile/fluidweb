@@ -10,5 +10,66 @@
     "haptics": true,
     "play": true,
     "tapSwitches": false
-  }
+  },
+  "languages": [
+    {
+      "code": "en",
+      "name": "English",
+      "flag": "us",
+      "htmlLang": "en",
+      "hreflang": "en",
+      "ogLocale": "en_US"
+    },
+    {
+      "code": "es",
+      "name": "Español",
+      "flag": "es",
+      "htmlLang": "es",
+      "hreflang": "es",
+      "ogLocale": "es_ES"
+    },
+    {
+      "code": "pt",
+      "name": "Português",
+      "flag": "br",
+      "htmlLang": "pt-BR",
+      "hreflang": "pt",
+      "ogLocale": "pt_BR"
+    },
+    {
+      "code": "fr",
+      "name": "Français",
+      "flag": "fr",
+      "htmlLang": "fr",
+      "hreflang": "fr",
+      "ogLocale": "fr_FR"
+    }
+  ],
+  "translatedPages": [
+    "",
+    "pricing",
+    "portfolio",
+    "services",
+    "web-design",
+    "web-development",
+    "seo-services",
+    "aeo-geo-services",
+    "mobile-app-development",
+    "personal-website-cost",
+    "small-business-website-cost",
+    "saas-website-cost",
+    "mobile-app-mvp-cost",
+    "website-cost-calculator",
+    "case-study-meetworkplace",
+    "case-study-bio-nature-sante",
+    "case-study-firedbunny",
+    "case-study-alta-perspective",
+    "guides",
+    "website-cost-guide",
+    "mobile-app-cost-guide",
+    "seo-aeo-geo-guide",
+    "about",
+    "contact",
+    "404"
+  ]
 }

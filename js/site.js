@@ -28,6 +28,47 @@
     window.matchMedia('(min-width: 640px)').addEventListener('change', () => setOpen(false))
   }
 
+  // ---- Language menu ----
+  // Choosing a language is remembered in the fw_lang cookie, which the server reads before it sends
+  // a visitor to the version of the site in their language (src/worker.js).
+  for (const menu of document.querySelectorAll('[data-lang-menu]')) {
+    const button = menu.querySelector('.lang-btn')
+    const list = menu.querySelector('.lang-menu')
+    const items = [...list.querySelectorAll('a')]
+    const setOpen = (open, focus) => {
+      list.hidden = !open
+      button.setAttribute('aria-expanded', String(open))
+      if (open && focus) (items.find((a) => a.getAttribute('aria-checked') === 'true') || items[0]).focus()
+      if (open && window.FWPlay) window.FWPlay.pluck(659.25, { level: 0.18, length: 0.3 })
+    }
+    button.addEventListener('click', () => setOpen(list.hidden, false))
+    button.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        setOpen(true, true)
+      }
+    })
+    list.addEventListener('keydown', (event) => {
+      const i = items.indexOf(document.activeElement)
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        items[(i + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus()
+      } else if (event.key === 'Escape' || event.key === 'Tab') {
+        setOpen(false)
+        if (event.key === 'Escape') button.focus()
+      }
+    })
+    document.addEventListener('click', (event) => {
+      if (!list.hidden && !menu.contains(event.target)) setOpen(false)
+    })
+    for (const item of items) {
+      item.addEventListener('click', () => {
+        document.cookie = `fw_lang=${item.dataset.langPick}; Path=/; Max-Age=31536000; SameSite=Lax`
+        if (window.FWPlay) window.FWPlay.chord([523.25, 659.25, 783.99], 0.04, { level: 0.2 })
+      })
+    }
+  }
+
   if (window.Theme) {
     for (const placeholder of document.querySelectorAll('i[data-icon]')) placeholder.outerHTML = window.Theme.icon(placeholder.dataset.icon)
   }

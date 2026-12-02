@@ -577,6 +577,7 @@ ${links}
     </nav>
     <a href="${builderHref(page)}" class="btn btn-primary btn-lg">Start building</a>
     <button type="button" class="btn btn-ghost btn-icon-sm sound-toggle" data-sound-toggle aria-pressed="true" aria-label="Sound effects" hidden>${icon('volume-2')}${icon('volume-x')}</button>
+    <!--fw:lang-->
     <button type="button" class="btn btn-outline nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu" hidden>${icon('menu')}</button>`
 }
 

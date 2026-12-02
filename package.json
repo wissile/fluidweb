@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Fluidweb: freelance web design, development, SEO and mobile apps, priced block by block.",
   "scripts": {
-    "build": "node tools/build-seo.js && node tools/build-dist.js",
+    "build": "node tools/build-seo.js && node tools/build-dist.js && node tools/build-i18n.js",
     "seo": "node tools/build-seo.js",
     "serve": "node server/server.js"
   }
