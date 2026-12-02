@@ -22,35 +22,90 @@ module.exports = (ctx) => {
     pageType: 'ProfilePage',
     ownPageNode: true,
     graph: (page) => [{ ...ctx.webPageNode(page, 'ProfilePage'), mainEntity: ctx.personRef() }, ctx.personNode()],
-    main: (page) => `${heroHTML(page, {
-      eyebrow: 'About',
-      h1: `I am ${esc(OWNER.name)}, the engineer <span class="brand">behind ${esc(SITE_NAME)}</span>.`,
-      lede: `I am a software engineer with over 15 years of experience across enterprise software, small-business projects and personal projects. ${esc(SITE_NAME)} is my freelance studio, based in ${esc(place)}.`,
-      actions: `${button('contact.html', 'Get in touch', { primary: true, arrow: true })}${button('portfolio.html', 'See the work')}`,
-    })}
+    scripts: ['about'],
+    main: (page) => {
+      const caseLink = (id, label) => `<a class="text-link" href="${caseFile(id)}">${esc(label)} ${icon('arrow-right')}</a>`
+      const photo = (alt) => `<picture><source type="image/webp" srcset="img/about/wissile-sogoyou-600.webp 600w, img/about/wissile-sogoyou-1000.webp 1000w" sizes="(min-width: 1024px) 26rem, 80vw"><img src="img/about/wissile-sogoyou-1000.jpg" srcset="img/about/wissile-sogoyou-600.jpg 600w, img/about/wissile-sogoyou-1000.jpg 1000w" sizes="(min-width: 1024px) 26rem, 80vw" width="1000" height="1250" alt="${esc(alt)}" fetchpriority="high"></picture>`
+      // The portrait is four tiles of the same photo: block by block. Only the first carries the alt text.
+      const tiles = [0, 1, 2, 3]
+        .map((i) => `<span class="tile t${i}"${i ? ' aria-hidden="true"' : ''}>${i ? photo('').replace('alt=""', 'alt="" aria-hidden="true"').replace(' fetchpriority="high"', '') : photo(`Portrait of ${OWNER.name}, smiling, in a grey jacket`)}</span>`)
+        .join('')
+      return `<section class="hero about-hero">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="container about-hero-inner">
+      <div class="about-intro">
+        ${ctx.crumbsHTML ? ctx.crumbsHTML(page) : ''}
+        <p class="eyebrow">About</p>
+        <h1>Hi, I'm Wissile. I build websites and apps, <span class="brand">block by block</span>.</h1>
+        <p class="hero-lede">I'm a software engineer with over 15 years of experience, from enterprise systems to small-business sites and products of my own. ${esc(SITE_NAME)} is my studio in ${esc(place)}. When you work with ${esc(SITE_NAME)}, you work with me.</p>
+        <ul class="about-facts">
+          <li><b>15+</b><span>years building software</span></li>
+          <li><b>${projects.length}</b><span>live projects to take apart</span></li>
+          <li><b>1</b><span>engineer, from first call to launch</span></li>
+        </ul>
+        <div class="hero-actions">${button('index.html#builder', 'Start your build', { primary: true, arrow: true })}${button('contact.html', 'Write to me')}</div>
+      </div>
+      <figure class="portrait" data-portrait>
+        <div class="portrait-tiles">${tiles}</div>
+        <figcaption class="portrait-tag">${icon('map-pin')}<span>${esc(place)}</span></figcaption>
+        <p class="portrait-hint" aria-hidden="true">Tap the photo</p>
+      </figure>
+    </div>
+  </section>
 
   <div class="container pricing">
-    ${sectionHTML({
-      id: 'who',
-      eyebrow: 'Who I am',
-      title: 'A software engineer who builds for people and small teams',
-      body: `<div class="prose">
-        <p>I have spent more than 15 years building software: large systems for enterprises, sites and tools for small businesses, and projects of my own. ${esc(SITE_NAME)} is where I take on freelance work: web design, web development, SEO, AEO and GEO, and mobile apps for iOS and Android.</p>
-        <p>When you work with ${esc(SITE_NAME)} you work with me. I answer your message, I am on the kickoff call, and I plan, build and launch your project.</p>
-      </div>`,
-    })}
+    <section id="story" aria-labelledby="story-heading" class="price-product about-story">
+      <header class="section-head">
+        <p class="eyebrow">My story</p>
+        <h2 id="story-heading">How I got here, in four chapters</h2>
+      </header>
+      <div class="chapters" data-chapters>
+        <div class="chapter-rail" aria-hidden="true"><span class="chapter-fill"></span></div>
+        <ol class="chapter-list">
+          <li class="chapter" style="--h: 250">
+            <span class="chapter-no">01</span>
+            <div class="chapter-body">
+              <h3>Fifteen years of building software</h3>
+              <p>I've spent more than 15 years writing software, much of it for enterprises: large systems that have to stay reliable, secure and ready to grow. I bring those habits to every project, whatever its size: careful planning, real testing and launching when I said I would.</p>
+            </div>
+          </li>
+          <li class="chapter" style="--h: 300">
+            <span class="chapter-no">02</span>
+            <div class="chapter-body">
+              <h3>Building products of my own</h3>
+              <p>I don't only build for others. I designed and built Meetworkplace, an employee app that matches colleagues by shared interests (that's its logo on my shirt), and FiredBunny, a free school for personal finance with 159 lessons and 50 calculators. Running my own products taught me what a launch takes beyond the code.</p>
+              <p class="chapter-links">${caseLink('meetworkplace', 'Meetworkplace case study')}${caseLink('firedbunny', 'FiredBunny case study')}</p>
+            </div>
+          </li>
+          <li class="chapter" style="--h: 25">
+            <span class="chapter-no">03</span>
+            <div class="chapter-body">
+              <h3>An eye for images</h3>
+              <p>I'm also a co-founder and the lead photographer of Alta Perspective, a real estate photography studio in ${esc(place)}. Photography made me care about light, composition and first impressions, and you'll see that in the pages I design. I've built for small businesses far from Utah too, like Bio Nature Santé, a natural care shop in Lomé, Togo.</p>
+              <p class="chapter-links">${caseLink('alta-perspective', 'Alta Perspective case study')}${caseLink('bio-nature-sante', 'Bio Nature Santé case study')}</p>
+            </div>
+          </li>
+          <li class="chapter" style="--h: 150">
+            <span class="chapter-no">04</span>
+            <div class="chapter-body">
+              <h3>Why I started ${esc(SITE_NAME)}</h3>
+              <p>Small businesses and startups should get the same quality as large companies, without the guesswork about price. So I put a price on every block of work. You see your total before we talk, and when we do talk, it's with the engineer who will build it.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
 
     ${sectionHTML({
       id: 'how',
-      eyebrow: 'How I work',
-      title: 'Prices first, then a plan, then previews',
-      intro: 'I would rather show you the price than make you ask for it. So every block of work has a listed price, and you can add up your project before we ever talk.',
-      body: `<ol class="steps">
-        <li><span class="step-no">01</span><h3>You see the price</h3><p>You stack the blocks your project needs in the <a href="website-cost-calculator.html">calculator</a>. A website starts at ${webFrom} and a mobile app at ${appFrom}. The total you see is the total for that scope.</p></li>
-        <li><span class="step-no">02</span><h3>We agree on a plan</h3><p>A ${P.DEPOSIT_PERCENT}% deposit, or payment in full, reserves your slot. On the kickoff call I turn your blocks into a plan and we set the delivery date.</p></li>
-        <li><span class="step-no">03</span><h3>You watch it take shape</h3><p>You review progress on a private preview link at every milestone. Two revision rounds are included.</p></li>
-        <li><span class="step-no">04</span><h3>I launch it and stay on</h3><p>I launch the project, hand over the keys and stay on for 30 days of support. If the scope changes along the way, the change is priced from the same blocks.</p></li>
-      </ol>`,
+      eyebrow: 'Working with me',
+      title: 'What you can count on',
+      body: `<ul class="promises">
+        <li style="--h: 250">${icon('users')}<h3>You talk to me</h3><p>I answer your message, I'm on the kickoff call, and I plan, build and launch your project myself.</p></li>
+        <li style="--h: 95">${icon('coins')}<h3>Prices up front</h3><p>Every block has a listed price. A website starts at ${webFrom} and a mobile app at ${appFrom}. Scope changes are priced from the same blocks.</p></li>
+        <li style="--h: 300">${icon('monitor-smartphone')}<h3>You see it take shape</h3><p>A private preview link at every milestone, and two revision rounds included. A ${P.DEPOSIT_PERCENT}% deposit, or payment in full, reserves your slot.</p></li>
+        <li style="--h: 150">${icon('life-buoy')}<h3>I stay after launch</h3><p>I launch it, hand over the keys and stay on for 30 days of support.</p></li>
+      </ul>`,
     })}
 
     ${sectionHTML({
@@ -63,32 +118,21 @@ module.exports = (ctx) => {
       </div>`,
     })}
 
-    ${sectionHTML({
-      id: 'where',
-      eyebrow: 'Where I am',
-      title: `Based in ${place}`,
-      body: `<div class="prose">
-        <p>I live and work in ${esc(place)}, in the United States. Projects start online: you price your build on this site, we talk on a kickoff call, and you follow the work on a preview link.</p>
-      </div>`,
-    })}
-
-    ${sectionHTML({
-      id: 'work',
-      eyebrow: 'Work',
-      title: 'Projects you can take apart',
-      intro: `${ctx.capital(ctx.word(projects.length))} live projects, each with a case study that shows the blocks behind it and what they cost in the builder today.`,
-      body: cardsHTML(
-        projects.map((project) => ({ href: caseFile(project.id), icon: 'layout-grid', title: project.name, meta: project.tags.join(' · '), text: project.summary.split(/(?<=\.)\s/)[0], link: 'Read the case study' })),
-        { columns: 4 },
-      ),
-    })}
+    <section class="note-card" aria-label="A note from Wissile">
+      <span class="note-photo">${photo('').replace('alt=""', 'alt="" aria-hidden="true"').replace(' fetchpriority="high"', ' loading="lazy"')}</span>
+      <div>
+        <p class="note-text">Thanks for reading this far. Tell me what you want to build, and I'll tell you plainly what it takes, what it costs and how long it will be.</p>
+        <p class="note-sign">Wissile Sogoyou<span>Founder, ${esc(SITE_NAME)}</span></p>
+      </div>
+    </section>
   </div>
 
   ${ctaHTML({
     title: 'Tell me what you want to build.',
     text: 'Send a question, ask for a quote or ask for a call. Or price the project yourself first.',
     actions: `${button('contact.html', 'Contact me', { primary: true, arrow: true })}${button('index.html#builder', 'Start building')}`,
-  })}`,
+  })}`
+    },
   }
 
   // ---- Contact ----

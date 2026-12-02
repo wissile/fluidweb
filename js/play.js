@@ -727,6 +727,9 @@
     )
   }
 
+  // For page scripts such as js/about.js.
+  window.FWPlay = { pluck, chord, burst, stepFreq }
+
   heroField()
   tilt()
 })()
